@@ -2,6 +2,8 @@ import Blog from "./blog.interface";
 import blogSchema from "./blog.schema";
 import asyncHandler from "express-async-handler";
 import { Request, Response, NextFunction } from "express";
+import Logger from "../middlewares/logger";
+import { cloudinary, uploadToCloudinary } from "../middlewares/cloudinary";
 class ProjectServices {
   getAll = asyncHandler(
     async (req: Request, res: Response, next: NextFunction) => {
@@ -13,6 +15,15 @@ class ProjectServices {
   create = asyncHandler(
     async (req: Request, res: Response, next: NextFunction) => {
       const project: Blog = await blogSchema.create(req.body);
+      if(!req.files){
+        Logger("No file uploaded for this blog post", "warn");
+        return next(new Error("No file uploaded for this blog post"));
+      }
+     const files = Array.isArray(req.files) ? req.files : Object.values(req.files).flat();
+    const uploadPromises = files.map((file: Express.Multer.File) => uploadToCloudinary(file));
+    const results = await Promise.all(uploadPromises);
+      project.imageUrl = results.map((r:{secure_url:string}) => r.secure_url);
+      await project.save()
       res.status(201).json({ data: project });
     }
   );
@@ -39,6 +50,7 @@ class ProjectServices {
         req.body,
         { new: true }
       );
+      Logger(`Blog with id ${req.params.id} has been updated`, "info", );
       res.status(200).json({ data: project });
     }
   );

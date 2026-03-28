@@ -1,11 +1,13 @@
-import Routes from ".";
+import dotenv from 'dotenv';
+dotenv.config()
+import Routes from "./index";
 import DbConnection from "./Config/database";
 import express from 'express'
-import dotenv from 'dotenv';
+
 import RateLimiter from "./src/middlewares/ratelimiter";
+
 const App:express.Application =express()
 App.use(express.json())
-dotenv.config()
 DbConnection()
 App.use(RateLimiter)
 Routes(App)

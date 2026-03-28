@@ -4,6 +4,7 @@ const BlogSchema = new mongoose.Schema<Blog>(
   {
     title: { type: String, unique: true },
     body: { type: String },
+    imageUrl:{type:[String]}
   },
   { timestamps: true }
 );

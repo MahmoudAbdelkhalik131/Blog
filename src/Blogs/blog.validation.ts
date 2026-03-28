@@ -2,6 +2,7 @@ import { body, param } from "express-validator";
 import blogSchema from "./blog.schema";
 import validatorMiddleware from "../middlewares/validation.middleware";
 import Project from "./blog.interface";
+import Logger from "../middlewares/logger";
 
 class ProjectValidation {
   updateOne = [
@@ -9,8 +10,11 @@ class ProjectValidation {
     body("title")
       .optional()
       .custom(async (val) => {
-        const project = await blogSchema.findOne({ name: val });
-        if (project) throw new Error("this Project Exits already");
+        const blog = await blogSchema.findOne({ title: val });
+        if (blog) {
+          const log= Logger(`Blog wiht id ${blog._id} alredy found`,"error")
+          console.log(log)
+          throw new Error("this blog Exits already")};
       }),
    
     body("body")
@@ -28,6 +32,7 @@ class ProjectValidation {
         const project: Project | null = await blogSchema.findById(val);
         if (!project) {
           return new Error("There NO PROJECT");
+           Logger(`Blog wiht id ${project!._id} not found`,"error")
         }
         return true;
       }),
